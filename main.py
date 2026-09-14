@@ -1,0 +1,10 @@
+"""
+SNAKE_Suspicious_Network_Discovery_and_Analysis_Engine
+"""
+
+def main():
+    print("Project initialized successfully.")
+
+
+if __name__ == "__main__":
+    main()
