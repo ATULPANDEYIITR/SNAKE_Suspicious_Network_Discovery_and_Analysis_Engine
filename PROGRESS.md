@@ -65,3 +65,9 @@
 - Added an install verification step to GitHub Actions.
 - Added `SECURITY.md` for authorized use and safe handling of reports containing private network inventory.
 - Documentation and CI for the install target are committed in the current packaging refinement; hosted verification is pending.
+
+## CI reproducibility refinement
+
+- Ruff is pinned to the verified `0.17.8` release for repeatable lint behavior.
+- CI now runs the installed scanner's `--version` command from the staging prefix, verifying the executable is runnable after installation.
+- Fresh Linux, Windows and macOS validation for this install check is pending.

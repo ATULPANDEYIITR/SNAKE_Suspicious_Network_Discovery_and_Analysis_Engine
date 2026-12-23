@@ -29,7 +29,7 @@ jobs:
 
       - name: Lint Python sources
         run: |
-          python -m pip install --disable-pip-version-check ruff
+          python -m pip install --disable-pip-version-check ruff==0.17.8
           ruff check main.py tests
 
       - name: Configure CMake (single-config generators)
@@ -45,6 +45,9 @@ jobs:
 
       - name: Verify installation
         run: cmake --install build --config Release --prefix build/install
+
+      - name: Run installed scanner version
+        run: python -c "import pathlib, subprocess, sys; binary = pathlib.Path('build/install/bin/snake-scanner'); binary = binary.with_suffix('.exe') if sys.platform == 'win32' else binary; subprocess.run([str(binary), '--version'], check=True)"
 
       - name: Run CTest suite
         run: ctest --test-dir build -C Release --output-on-failure
