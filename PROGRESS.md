@@ -41,3 +41,9 @@
 - The requested `backup-before-agent` tag was not created: the available GitHub connector does not expose tag creation or the Git refs creation API, and local Git push is unavailable. The `backup-before-agent` branch preserves the original commit instead.
 - A release tag will be unavailable for the same tag-creation limitation.
 - No live URL is expected because SNAKE is a local command-line utility without a server component.
+
+## Latest CI correction
+
+- Removed the Python shebang because the documented entry point is `python main.py` and the tracked mode is non-executable.
+- Replaced MSVC `getenv` usage with `_dupenv_s`; non-MSVC builds continue using standard `getenv`.
+- The follow-up three-platform matrix is pending.

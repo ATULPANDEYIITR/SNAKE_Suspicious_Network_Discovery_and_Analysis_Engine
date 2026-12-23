@@ -7,6 +7,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <stdexcept>
@@ -155,10 +156,30 @@ std::string timestamp() {
 #endif
     std::ostringstream s; s<<std::put_time(&tm,"%Y-%m-%dT%H:%M:%SZ"); return s.str();
 }
+std::optional<std::string> environment(const char* name) {
+#if defined(_MSC_VER)
+    char* buffer = nullptr;
+    std::size_t length = 0;
+    if (_dupenv_s(&buffer, &length, name) != 0 || buffer == nullptr) {
+        std::free(buffer);
+        return std::nullopt;
+    }
+    std::string value(buffer);
+    std::free(buffer);
+    return value;
+#else
+    const char* value = std::getenv(name);
+    if (value == nullptr) return std::nullopt;
+    return std::string(value);
+#endif
+}
+
 Config parse(int argc,char** argv) {
-    Config c; const char* ep=std::getenv("SNAKE_DEFAULT_PORTS"); c.ports=ports(ep?ep:DEFAULT_PORTS);
-    if(const char* e=std::getenv("SNAKE_TIMEOUT_MS")) c.timeout=number(e,"SNAKE_TIMEOUT_MS");
-    if(const char* e=std::getenv("SNAKE_WORKERS")) c.workers=number(e,"SNAKE_WORKERS");
+    Config c;
+    const auto port_env = environment("SNAKE_DEFAULT_PORTS");
+    c.ports = ports(port_env ? *port_env : DEFAULT_PORTS);
+    if (const auto timeout_env = environment("SNAKE_TIMEOUT_MS")) c.timeout = number(*timeout_env, "SNAKE_TIMEOUT_MS");
+    if (const auto workers_env = environment("SNAKE_WORKERS")) c.workers = number(*workers_env, "SNAKE_WORKERS");
     for(int i=1;i<argc;++i) {
         std::string a=argv[i];
         if(a=="--help"||a=="-h") {
