@@ -32,8 +32,13 @@ jobs:
           python -m pip install --disable-pip-version-check ruff
           ruff check main.py tests
 
-      - name: Configure CMake
+      - name: Configure CMake (single-config generators)
+        if: runner.os != 'Windows'
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Configure CMake (Visual Studio)
+        if: runner.os == 'Windows'
+        run: cmake -S . -B build
 
       - name: Build scanner
         run: cmake --build build --config Release --parallel

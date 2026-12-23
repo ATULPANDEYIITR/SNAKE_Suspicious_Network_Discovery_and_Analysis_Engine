@@ -15,14 +15,16 @@ SNAKE is a defensive network inventory and review tool for networks the operator
 - [x] Add CI for C++ configure/build/CTest and Python tests on supported runners.
 - [x] Document scope, installation, examples, output schema, safety, troubleshooting, and limitations.
 - [x] Add changelog, environment example, and appropriate ignore rules.
-- [ ] Verify the release from a clean remote checkout and confirm all hosted CI runners pass.
+- [x] Fix command-line/environment precedence and strict input parsing.
+- [x] Strengthen report validation and add regression tests for malformed reports.
+- [ ] Verify the current revision on all hosted CI runners and complete a clean remote checkout.
 
 ## Prioritized milestones
 
 1. **Core engine**: IPv4/CIDR parser, scope enforcement, resource limits, bounded TCP connect worker pool, risk annotations, JSON serialization. **Complete.**
 2. **Offline analysis**: validate generated report structure and summarize host/port indicators. **Complete.**
-3. **Quality gates**: unit and loopback integration tests, CMake/CTest, Python standard-library test suite. **Local checks complete; hosted CI pending.**
-4. **Delivery**: CI workflow, README, changelog, environment sample, ignore rules, and release metadata. **Files committed; clean remote verification and release tag pending.**
+3. **Quality gates**: unit and loopback integration tests, CMake/CTest, Python standard-library test suite and Ruff. **Expanded tests added; hosted CI is running.**
+4. **Delivery**: CI workflow, README, changelog, environment sample, ignore rules, and release metadata. **Version 0.1.1 metadata and operator documentation prepared; clean remote verification and release tag pending.**
 
 ## Engineering decisions
 
@@ -30,7 +32,7 @@ SNAKE is a defensive network inventory and review tool for networks the operator
 - The Python entry point is an offline report analyzer; it never initiates network connections.
 - The scanner defaults to RFC1918 and loopback scope. It rejects other address ranges rather than offering an unsafe opt-out.
 - Limits are deliberately conservative: at most 1,024 target addresses, 256 unique ports, 32,768 host-port probes, 64 workers, and a 5,000 ms per-port timeout.
-- Only TCP connect results are collected. Open ports are not euquivalent to vulnerabilities.
+- Only TCP connect results are collected. Open ports are not equivalent to vulnerabilities.
 - No deployment target is appropriate for this local command-line security utility.
 
 ## Baseline

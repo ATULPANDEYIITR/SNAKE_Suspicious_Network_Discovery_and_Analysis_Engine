@@ -2,6 +2,19 @@
 
 All notable project changes are recorded here.
 
+## [0.1.1] - 2026-12-23
+
+### Fixed
+- Command-line values now override their corresponding environment defaults without parsing invalid overridden values.
+- Numeric arguments and port lists now use strict decimal parsing and reject empty/trailing list items.
+- Analyzer validation now checks UTC timestamps, non-negative scan duration, full target-host coverage, exact summary integer types and severity field types.
+- Worker thread startup now joins already-started threads if later thread creation fails.
+- Per-host open-port vectors reserve bounded capacity before workers start.
+
+### Added
+- Regression tests for environment precedence, invalid environment defaults, malformed port lists, timestamp and duration validation, host coverage and malformed report fields.
+- Cross-platform CMake configure steps that avoid passing the single-configuration build type to Visual Studio generators.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

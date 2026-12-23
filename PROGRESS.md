@@ -2,62 +2,52 @@
 
 ## Current status
 
-- Implementation, documentation, tests, and CI configuration are committed to `main`.
-- Local verification: CMake configure/build succeeded; CTest passed 2/2 suites; Python analyzer tests passed 9/9; Python byte-compilation passed; the scanner rejected an out-of-scope public IPv4 target with exit code 2. Latest hosted CI on commit `13b13dd1d041a5f76d563ffcfd33c02a1f75e261`: Ubuntu and Windows passed every step (Ruff, configure, build, CTest, Python compilation, analyzer tests); macOS remains queued.
-- The strict-quality-gate run identified five Ruff TRY004 issues in wrong-type validation branches. These were fixed by raising TypeError for type errors and catching both TypeError and ValueError in the CLI. The next run found one Ruff F821 typo in the new regression-test fixture reference; that reference is corrected in this commit.
-- Core implementation commit: `4c552ba5e38130c1e167f5e7b331f25806ae9e06`.
-- Documentation and CI commit: `d03179b79b9594419a48b41c11ed1d46d46bc99a`.
-- Default branch: `main`.
-- Original state preserved by commit reference: `6792e68fb4372b1d6d1c98305fcf0f11e8b23022`.
-- Backup branch `backup-before-agent` points to that original commit.
+- Version: 0.1.1.
+- Default branch: \`main\`.
+- This refinement adds strict CLI parsing, correct CLI-over-environment precedence, stricter offline report validation, regression tests, revised operating documentation, and a cleaner cross-platform CMake workflow.
+- Analyzer unit tests: 15 cases.
+- Scanner integration tests: 7 cases, including loopback discovery and configuration precedence.
+- The latest CI run for commit \`3d6eba5d61687730dec2a988a1829d4a23252676\` passed Ruff and CMake configuration on Ubuntu and Windows, then failed during the C++ build because the anonymous namespace closing brace was missing. The brace is restored in this refinement commit. macOS remained queued.
+- Earlier CI on commit \`13b13dd1d041a5f76d563ffcfd33c02a1f75e261\` passed all steps on Ubuntu and Windows; macOS was queued.
 
-## Completed
+## Completed work
 
-- Verified repository ownership, admin permission, and push permission through the connected GitHub account.
-- Confirmed the default branch is `main` and is not protected; changes were applied with non-force, expected-head updates.
-- Inspected all five initial tracked files, the last two commits, root contents, issue and PR search, release list, and Actions run list.
-- Confirmed the baseline was a two-commit scaffold with no tests, workflows, releases, issues, or pull requests.
-- Added `PLAN.md` with project purpose, safety boundary, definition of done, milestones, baseline, and engineering decisions.
-- Implemented the bounded C++17 IPv4 TCP inventory scanner and the offline Python JSON report analyzer.
-- Added analyzer unit tests (9 cases) and real loopback scanner integration tests.
-- Added CMake build/test integration with warnings-as-errors, local README, changelog, environment sample, ignore rules, and GitHub Actions CI workflow with Ruff linting.
-- Verified the earlier remote Linux and Windows jobs passed configuration, build, CTest, Python compilation, and analyzer tests. The first strict-quality-gate run stopped at Ruff and exposed type-error semantics corrected in this commit.
-- Committed all project changes directly to the default branch.
+- Implemented the C++17 IPv4 TCP inventory scanner, restricted to RFC1918 private ranges and loopback.
+- Enforced limits for target addresses, ports, total probes, worker count and connection timeout.
+- Added bounded worker execution and safe joining if thread creation fails.
+- Added strict base-10 numeric parsing and strict comma-separated port-list validation.
+- Fixed CLI precedence: explicit command-line values now override the corresponding environment defaults without parsing overridden values.
+- Added an offline Python report analyzer with strict scope, complete target-host coverage, timestamp, duration, port, severity and summary validation.
+- Added 15 analyzer unit tests and 7 scanner integration tests.
+- Added CMake/CTest, compiler warnings-as-errors, Ruff linting and a Linux/Windows/macOS Actions matrix.
+- Added README, PLAN, CHANGELOG and environment example documentation.
+- Added \`backup-before-agent\` branch, which points to original commit \`6792e68fb4372b1d6d1c98305fcf0f11e8b23022\`.
 
-## Decisions
+## CI findings and corrections
 
-- Build a defensive IPv4 TCP inventory tool in C++17.
-- Restrict scanning to RFC1918 private ranges and loopback; reject all other IPv4 ranges.
-- Bound target count, ports, total probes, concurrency, and connect timeout.
-- Treat open ports as review indicators only, not evidence of compromise.
-- Keep the Python component offline-only for validating and summarizing JSON reports.
-- Do not deploy a local CLI tool to a hosted service.
-- Create a backup branch at the initial commit because tag creation is not supported by the available GitHub connector.
+- Ruff initially identified import ordering and invalid exception-type handling for a malformed report summary. These are corrected; a regression test now covers non-object summaries.
+- The following CI build exposed a missing namespace-closing brace after the parser replacement. The C++ source now explicitly closes the anonymous namespace before the global \`main\` function.
+- The Windows CMake workflow now uses a Visual Studio configure step without the unsupported \`CMAKE_BUILD_TYPE\` argument.
+- The latest changes still require a fresh hosted CI run before they can be considered verified.
 
-## Pending / external limitations
+## Engineering decisions
 
-- The macOS CI job had remained queued in earlier runs. The fixture-reference correction is committed. The new run exposed Ruff EXE001 because main.py had a shebang but is stored/documented as a non-executable Python script. The unnecessary shebang is removed in this commit; the new matrix run remains pending.
-- A fresh remote clone verification remains blocked because github.com DNS resolution is unavailable in this execution environment.
-- The requested `backup-before-agent` tag was not created: the available GitHub connector does not expose tag creation or the Git refs creation API, and local Git push is unavailable. The `backup-before-agent` branch preserves the original commit instead.
-- A release tag will be unavailable for the same tag-creation limitation.
-- No live URL is expected because SNAKE is a local command-line utility without a server component.
+- C++17 remains the scanner implementation.
+- The scanner allows RFC1918 private IPv4 and loopback only; no public-scan override is provided.
+- The Python component remains offline-only.
+- Open ports and service labels are review indicators, not proof of compromise or vulnerability.
+- SNAKE remains a local CLI; no hosted deployment is appropriate.
 
-## Latest CI correction
+## Pending work and limitations
 
-- Removed the Python shebang because the documented entry point is `python main.py` and the tracked mode is non-executable.
-- Replaced MSVC `getenv` usage with `_dupenv_s`; non-MSVC builds continue using standard `getenv`.
-- The follow-up three-platform matrix is pending.
+- Confirm the latest Linux, Windows and macOS workflow run passes all steps.
+- Complete a clean checkout/build/test verification. A local \`git clone\` is blocked in this execution environment by GitHub DNS resolution, but GitHub Actions performs fresh remote checkouts.
+- The requested \`backup-before-agent\` tag could not be created because the available GitHub connector does not expose tag creation. The branch of the same name preserves the original commit.
+- A release tag is subject to the same tag-creation limitation.
+- No live URL is expected because there is no server component.
 
-## Latest verification
+## Preservation reference
 
-- Code commit checked: `13b13dd1d041a5f76d563ffcfd33c02a1f75e261`.
-- GitHub Actions run: [51230381552](https://github.com/ATULPANDEYIITR/SNAKE_Suspicious_Network_Discovery_and_Analysis_Engine/actions/runs/51230381552).
-- Ubuntu: passed all 12 steps.
-- Windows: passed all 12 steps, including the MSVC warnings-as-errors build.
-- macOS: queued by GitHub at the last check; not counted as passed.
-
-## Current refinement cycle
-
-- Commit `ec1d13e` fixed CLI precedence, strict port/numeric parsing, report timestamps/duration, host coverage, and summary/severity validation.
-- First CI lint feedback identified import sorting and a type mismatch in summary validation. Both are corrected in the next commit; a malformed-summary regression test is added.
-- Full CI for the correction is pending.
+- Original default-branch commit: \`6792e68fb4372b1d6d1c98305fcf0f11e8b23022\`.
+- Backup branch: \`backup-before-agent\`.
+- All changes have been applied as non-force, expected-head updates. The original branch history was not rewritten.

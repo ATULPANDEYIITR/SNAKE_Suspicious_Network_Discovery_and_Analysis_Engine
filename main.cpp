@@ -39,7 +39,7 @@ static void close_sock(sock_t s) { close(s); }
 namespace {
 constexpr unsigned MAX_HOSTS = 1024, MAX_PORTS = 256, MAX_WORKERS = 64, MAX_TIMEOUT = 5000;
 constexpr std::uint64_t MAX_PROBES = 32768;
-constexpr const char* VERSION = "0.1.0";
+constexpr const char* VERSION = "0.1.1";
 const std::string DEFAULT_PORTS = "21,22,23,25,53,80,110,139,143,443,445,993,995,1433,3306,3389,5432,5900,6379,8080,8443,9200,11211,27017";
 struct Config { std::string target, report; std::set<unsigned> ports; unsigned timeout=300, workers=32; };
 struct Host { std::uint32_t ip=0; std::vector<unsigned> open; };
@@ -259,6 +259,8 @@ Config parse(int argc,char** argv) {
     }
     return config;
 }
+} // namespace
+
 int main(int argc,char** argv) {
  try {
 #ifdef _WIN32
@@ -267,7 +269,11 @@ int main(int argc,char** argv) {
 #endif
     auto c=parse(argc,argv); auto ips=targets(c.target);
     if(static_cast<std::uint64_t>(ips.size())*c.ports.size()>MAX_PROBES)throw std::runtime_error("Scan exceeds 32,768 host-port probes");
-    std::vector<Host> hosts(ips.size()); for(std::size_t i=0;i<ips.size();++i)hosts[i].ip=ips[i];
+    std::vector<Host> hosts(ips.size());
+    for (std::size_t i = 0; i < ips.size(); ++i) {
+        hosts[i].ip = ips[i];
+        hosts[i].open.reserve(c.ports.size());
+    }
     auto started=timestamp();
     auto start=std::chrono::steady_clock::now(); std::atomic<std::size_t> next{0};
     unsigned n=std::min<unsigned>(c.workers,static_cast<unsigned>(ips.size()));
