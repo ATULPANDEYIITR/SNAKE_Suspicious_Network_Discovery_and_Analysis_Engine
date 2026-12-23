@@ -3,7 +3,7 @@
 ## Current status
 
 - Implementation, documentation, tests, and CI configuration are committed to `main`.
-- Local verification: CMake configure/build succeeded; CTest passed 2/2 suites; Python analyzer tests passed 9/9; Python byte-compilation passed; the scanner rejected an out-of-scope public IPv4 target with exit code 2.
+- Local verification: CMake configure/build succeeded; CTest passed 2/2 suites; Python analyzer tests passed 9/9; Python byte-compilation passed; the scanner rejected an out-of-scope public IPv4 target with exit code 2. Latest hosted CI on commit `13b13dd1d041a5f76d563ffcfd33c02a1f75e261`: Ubuntu and Windows passed every step (Ruff, configure, build, CTest, Python compilation, analyzer tests); macOS remains queued.
 - The strict-quality-gate run identified five Ruff TRY004 issues in wrong-type validation branches. These were fixed by raising TypeError for type errors and catching both TypeError and ValueError in the CLI. The next run found one Ruff F821 typo in the new regression-test fixture reference; that reference is corrected in this commit.
 - Core implementation commit: `4c552ba5e38130c1e167f5e7b331f25806ae9e06`.
 - Documentation and CI commit: `d03179b79b9594419a48b41c11ed1d46d46bc99a`.
@@ -47,3 +47,11 @@
 - Removed the Python shebang because the documented entry point is `python main.py` and the tracked mode is non-executable.
 - Replaced MSVC `getenv` usage with `_dupenv_s`; non-MSVC builds continue using standard `getenv`.
 - The follow-up three-platform matrix is pending.
+
+## Latest verification
+
+- Code commit checked: `13b13dd1d041a5f76d563ffcfd33c02a1f75e261`.
+- GitHub Actions run: [51230381552](https://github.com/ATULPANDEYIITR/SNAKE_Suspicious_Network_Discovery_and_Analysis_Engine/actions/runs/51230381552).
+- Ubuntu: passed all 12 steps.
+- Windows: passed all 12 steps, including the MSVC warnings-as-errors build.
+- macOS: queued by GitHub at the last check; not counted as passed.
