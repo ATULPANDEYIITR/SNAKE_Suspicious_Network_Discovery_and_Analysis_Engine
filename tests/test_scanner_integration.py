@@ -98,6 +98,33 @@ class ScannerIntegrationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("empty item", result.stderr)
 
+    def test_rejects_empty_json_output_path(self):
+        binary = Path(sys.argv[1]).resolve()
+        result = subprocess.run(
+            [str(binary), "--target", "127.0.0.1/32", "--ports", "80", "--json", ""],
+            check=False, capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("non-empty file path", result.stderr)
+
+    def test_rejects_unknown_option_without_value(self):
+        binary = Path(sys.argv[1]).resolve()
+        result = subprocess.run(
+            [str(binary), "--not-a-real-option"],
+            check=False, capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Unknown option", result.stderr)
+
+    def test_reports_missing_option_value(self):
+        binary = Path(sys.argv[1]).resolve()
+        result = subprocess.run(
+            [str(binary), "--target"],
+            check=False, capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Missing value", result.stderr)
+
     def test_rejects_excessive_target(self):
         binary = Path(sys.argv[1]).resolve()
         result = subprocess.run(

@@ -51,3 +51,10 @@
 - Original default-branch commit: \`6792e68fb4372b1d6d1c98305fcf0f11e8b23022\`.
 - Backup branch: \`backup-before-agent\`.
 - All changes have been applied as non-force, expected-head updates. The original branch history was not rewritten.
+
+## Final CLI and report-handling hardening
+
+- Reject empty JSON output paths and report unknown options before checking for option values.
+- Added integration tests for empty output paths, unknown options and missing values.
+- Added Git ignore patterns for local inventory-report filenames because reports may disclose private host and service information.
+- macOS CI remains queued by GitHub; Linux and Windows passed the prior `f5c07e4` revision.

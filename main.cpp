@@ -213,6 +213,10 @@ Config parse(int argc,char** argv) {
             std::cout << VERSION << "\n";
             std::exit(0);
         }
+        const bool takes_value = argument == "--target" || argument == "--ports" ||
+                                 argument == "--timeout-ms" || argument == "--workers" ||
+                                 argument == "--json";
+        if (!takes_value) throw std::runtime_error("Unknown option: " + argument);
         if (i + 1 >= argc) throw std::runtime_error("Missing value for " + argument);
         const std::string value = argv[++i];
 
@@ -228,9 +232,8 @@ Config parse(int argc,char** argv) {
             config.workers = number(value, "workers");
             workers_from_cli = true;
         } else if (argument == "--json") {
+            if (value.empty()) throw std::runtime_error("--json requires a non-empty file path");
             config.report = value;
-        } else {
-            throw std::runtime_error("Unknown option: " + argument);
         }
     }
 

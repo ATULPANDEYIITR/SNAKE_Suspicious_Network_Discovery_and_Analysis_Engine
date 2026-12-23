@@ -152,7 +152,7 @@ Schema version 1 includes:
 - One result entry for every scannable host in the target, including its open ports.
 - Port-based service labels, review severity and a human-review indicator.
 
-A valid report must cover the complete scannable target range. Open-port indicators are starting points for an administrator to review service identity, business need, patch status, authentication and network controls.
+A valid report must cover the complete scannable target range. Open-port indicators are starting points for an administrator to review service identity, business need, patch status, authentication and network controls. Inventory reports can reveal internal addressing and service exposure; keep them in a controlled location and review them before sharing. The example output filenames are ignored by Git.
 
 ## Architecture
 

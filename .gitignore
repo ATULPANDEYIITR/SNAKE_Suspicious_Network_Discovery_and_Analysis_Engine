@@ -35,3 +35,8 @@ Makefile
 *.so
 *.a
 *.out
+
+# Local scan reports may disclose internal host inventory
+scan-results*.json
+host-report*.json
+*.snake-report.json

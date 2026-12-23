@@ -10,6 +10,8 @@ All notable project changes are recorded here.
 - Analyzer validation now checks UTC timestamps, non-negative scan duration, full target-host coverage, exact summary integer types and severity field types.
 - Worker thread startup now joins already-started threads if later thread creation fails.
 - Per-host open-port vectors reserve bounded capacity before workers start.
+- An empty JSON output path and unknown CLI options without values now produce direct validation errors.
+- Added Git ignore rules for the documented local inventory-report filenames.
 
 ### Added
 - Regression tests for environment precedence, invalid environment defaults, malformed port lists, timestamp and duration validation, host coverage and malformed report fields.
