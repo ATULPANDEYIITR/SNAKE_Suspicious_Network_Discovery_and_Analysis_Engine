@@ -36,7 +36,7 @@
 
 ## Pending / external limitations
 
-- The macOS CI job had remained queued in earlier runs. The fixture-reference correction will trigger another matrix run; all three platforms remain pending confirmation.
+- The macOS CI job had remained queued in earlier runs. The fixture-reference correction is committed. The new run exposed Ruff EXE001 because main.py had a shebang but is stored/documented as a non-executable Python script. The unnecessary shebang is removed in this commit; the new matrix run remains pending.
 - A fresh remote clone verification remains blocked because github.com DNS resolution is unavailable in this execution environment.
 - The requested `backup-before-agent` tag was not created: the available GitHub connector does not expose tag creation or the Git refs creation API, and local Git push is unavailable. The `backup-before-agent` branch preserves the original commit instead.
 - A release tag will be unavailable for the same tag-creation limitation.

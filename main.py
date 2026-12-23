@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Offline validator and summary printer for SNAKE JSON scan reports."""
 
 from __future__ import annotations
