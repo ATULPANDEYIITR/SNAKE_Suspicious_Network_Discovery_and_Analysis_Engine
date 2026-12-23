@@ -3,8 +3,8 @@
 ## Current status
 
 - Implementation, documentation, tests, and CI configuration are committed to `main`.
-- Local verification: CMake configure/build succeeded; CTest passed 2/2 suites; Python analyzer tests passed 7/7; Python byte-compilation passed; the scanner rejected an out-of-scope public IPv4 target with exit code 2.
-- Hosted CI run before the strict-quality-gate update: Ubuntu and Windows jobs passed every step; macOS was queued at the last check. The current commit adds compiler warnings-as-errors and Ruff linting, and triggers a fresh matrix run.
+- Local verification: CMake configure/build succeeded; CTest passed 2/2 suites; Python analyzer tests passed 9/9; Python byte-compilation passed; the scanner rejected an out-of-scope public IPv4 target with exit code 2.
+- The strict-quality-gate run identified five Ruff TRY004 issues in wrong-type validation branches. These are fixed by raising TypeError for type errors and catching both TypeError and ValueError in the CLI. The next commit will trigger a fresh matrix run.
 - Core implementation commit: `4c552ba5e38130c1e167f5e7b331f25806ae9e06`.
 - Documentation and CI commit: `d03179b79b9594419a48b41c11ed1d46d46bc99a`.
 - Default branch: `main`.
@@ -19,9 +19,9 @@
 - Confirmed the baseline was a two-commit scaffold with no tests, workflows, releases, issues, or pull requests.
 - Added `PLAN.md` with project purpose, safety boundary, definition of done, milestones, baseline, and engineering decisions.
 - Implemented the bounded C++17 IPv4 TCP inventory scanner and the offline Python JSON report analyzer.
-- Added analyzer unit tests and real loopback scanner integration tests.
+- Added analyzer unit tests (9 cases) and real loopback scanner integration tests.
 - Added CMake build/test integration with warnings-as-errors, local README, changelog, environment sample, ignore rules, and GitHub Actions CI workflow with Ruff linting.
-- Verified remote Linux and Windows CI before the strict-quality-gate update; both jobs passed configuration, build, CTest, Python compilation, and analyzer tests.
+- Verified the earlier remote Linux and Windows jobs passed configuration, build, CTest, Python compilation, and analyzer tests. The first strict-quality-gate run stopped at Ruff and exposed type-error semantics corrected in this commit.
 - Committed all project changes directly to the default branch.
 
 ## Decisions
@@ -36,7 +36,7 @@
 
 ## Pending / external limitations
 
-- macOS CI job was still queued at the last check; the latest strict-quality-gate matrix run is pending verification.
+- The macOS CI job had remained queued in earlier runs. The corrected strict-quality-gate commit will trigger a new matrix run; all three platforms remain pending confirmation for that commit.
 - A fresh remote clone verification remains blocked because github.com DNS resolution is unavailable in this execution environment.
 - The requested `backup-before-agent` tag was not created: the available GitHub connector does not expose tag creation or the Git refs creation API, and local Git push is unavailable. The `backup-before-agent` branch preserves the original commit instead.
 - A release tag will be unavailable for the same tag-creation limitation.

@@ -36,6 +36,16 @@ def valid_report():
 
 
 class AnalyzerTests(unittest.TestCase):
+    def test_rejects_non_object_root(self):
+        with self.assertRaisesRegex(TypeError, "root must be a JSON object"):
+            validate_report([])
+
+    def test_rejects_non_string_target(self):
+        report = sample_report()
+        report["target_cidr"] = 123
+        with self.assertRaisesRegex(TypeError, "target_cidr must be a string"):
+            validate_report(report)
+
     def test_valid_report_summary(self):
         report = validate_report(valid_report())
         summary = format_summary(report)

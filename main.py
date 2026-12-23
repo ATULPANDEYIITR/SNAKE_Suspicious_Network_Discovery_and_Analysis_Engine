@@ -27,7 +27,7 @@ def _target_is_allowed(network: ipaddress.IPv4Network) -> bool:
 def validate_report(report: Any) -> dict[str, Any]:
     """Validate schema, scope, host membership, and per-port fields."""
     if not isinstance(report, dict):
-        raise ValueError("Report root must be a JSON object")
+        raise TypeError("Report root must be a JSON object")
     if report.get("scanner") != "SNAKE" or type(report.get("schema_version")) is not int or report.get("schema_version") != 1:
         raise ValueError("Unsupported report: expected SNAKE schema_version 1")
     if report.get("scan_mode") != "TCP connect":
@@ -50,7 +50,7 @@ def validate_report(report: Any) -> dict[str, Any]:
 
     target_text = report.get("target_cidr")
     if not isinstance(target_text, str):
-        raise ValueError("target_cidr must be a string")
+        raise TypeError("target_cidr must be a string")
     try:
         target = ipaddress.ip_network(target_text, strict=False)
     except ValueError as exc:
@@ -66,10 +66,10 @@ def validate_report(report: Any) -> dict[str, Any]:
     open_ports = 0
     for host in hosts:
         if not isinstance(host, dict):
-            raise ValueError("Each hosts entry must be an object")
+            raise TypeError("Each hosts entry must be an object")
         address_text = host.get("ip")
         if not isinstance(address_text, str):
-            raise ValueError("Each host ip must be a string")
+            raise TypeError("Each host ip must be a string")
         try:
             address = ipaddress.ip_address(address_text)
         except (ValueError, TypeError) as exc:
@@ -88,7 +88,7 @@ def validate_report(report: Any) -> dict[str, Any]:
         host_ports: set[int] = set()
         for item in ports:
             if not isinstance(item, dict):
-                raise ValueError("Each open port entry must be an object")
+                raise TypeError("Each open port entry must be an object")
             port = item.get("port")
             if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
                 raise ValueError(f"Invalid TCP port in report: {port!r}")
@@ -174,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         report = load_report(args.report)
-    except ValueError as exc:
+    except (TypeError, ValueError) as exc:
         print(f"SNAKE report error: {exc}", file=sys.stderr)
         return 2
     print(format_summary(report))
