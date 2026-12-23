@@ -1,4 +1,5 @@
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -44,6 +45,58 @@ class ScannerIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 2)
         self.assertIn("outside the allowed", result.stderr)
+
+    def test_explicit_cli_values_override_invalid_environment_defaults(self):
+        binary = Path(sys.argv[1]).resolve()
+        environment = os.environ.copy()
+        environment["SNAKE_DEFAULT_PORTS"] = "not-a-port"
+        environment["SNAKE_TIMEOUT_MS"] = "invalid"
+        environment["SNAKE_WORKERS"] = "invalid"
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            listener.bind(("127.0.0.1", 0))
+            listener.listen(1)
+            port = listener.getsockname()[1]
+            result = subprocess.run(
+                [str(binary), "--target", "127.0.0.1/32", "--ports", str(port),
+                 "--timeout-ms", "500", "--workers", "1"],
+                check=False, capture_output=True, text=True, timeout=10, env=environment,
+            )
+        self.assertEqual(result.returncode, 0, msg=result.stderr + result.stdout)
+        self.assertIn(f"{port}/tcp", result.stdout)
+
+    def test_help_is_not_blocked_by_invalid_environment_defaults(self):
+        binary = Path(sys.argv[1]).resolve()
+        environment = os.environ.copy()
+        environment["SNAKE_DEFAULT_PORTS"] = "bad"
+        environment["SNAKE_TIMEOUT_MS"] = "bad"
+        environment["SNAKE_WORKERS"] = "bad"
+        result = subprocess.run(
+            [str(binary), "--help"], check=False, capture_output=True,
+            text=True, timeout=5, env=environment,
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        self.assertIn("--target IPv4/CIDR", result.stdout)
+
+    def test_rejects_trailing_empty_port_item(self):
+        binary = Path(sys.argv[1]).resolve()
+        result = subprocess.run(
+            [str(binary), "--target", "127.0.0.1/32", "--ports", "80,"],
+            check=False, capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("empty item", result.stderr)
+
+    def test_rejects_invalid_environment_default_without_cli_override(self):
+        binary = Path(sys.argv[1]).resolve()
+        environment = os.environ.copy()
+        environment["SNAKE_DEFAULT_PORTS"] = "80,"
+        result = subprocess.run(
+            [str(binary), "--target", "127.0.0.1/32"],
+            check=False, capture_output=True, text=True, timeout=5, env=environment,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("empty item", result.stderr)
 
     def test_rejects_excessive_target(self):
         binary = Path(sys.argv[1]).resolve()

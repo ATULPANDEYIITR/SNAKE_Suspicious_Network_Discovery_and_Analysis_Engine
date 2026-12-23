@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <charconv>
 #include <cstdint>
 #include <cstdlib>
 #include <ctime>
@@ -44,10 +45,12 @@ struct Config { std::string target, report; std::set<unsigned> ports; unsigned t
 struct Host { std::uint32_t ip=0; std::vector<unsigned> open; };
 
 unsigned number(const std::string& s, const std::string& name) {
-    std::size_t used=0; unsigned long n;
-    try { n=std::stoul(s,&used); } catch (...) { throw std::runtime_error("Invalid "+name+": "+s); }
-    if (used!=s.size() || n>65535) throw std::runtime_error("Invalid "+name+": "+s);
-    return static_cast<unsigned>(n);
+    unsigned value = 0;
+    const auto result = std::from_chars(s.data(), s.data() + s.size(), value, 10);
+    if (s.empty() || result.ec != std::errc{} || result.ptr != s.data() + s.size() || value > 65535) {
+        throw std::runtime_error("Invalid " + name + ": " + s);
+    }
+    return value;
 }
 bool allowed(std::uint32_t ip) {
     return (ip&0xff000000U)==0x0a000000U || (ip&0xfff00000U)==0xac100000U ||
@@ -79,25 +82,42 @@ std::vector<std::uint32_t> targets(const std::string& cidr) {
     return out;
 }
 std::set<unsigned> ports(const std::string& s) {
-    std::set<unsigned> out; std::stringstream ss(s); std::string part;
-    while(std::getline(ss,part,',')) {
-        auto dash=part.find('-');
-        if(dash==std::string::npos) {
-            auto p=number(part,"TCP port");
-            if(p==0) throw std::runtime_error("TCP ports must be 1-65535");
-            out.insert(p);
+    std::set<unsigned> out;
+    if (s.empty()) throw std::runtime_error("At least one TCP port is required");
+
+    std::size_t start = 0;
+    while (start < s.size()) {
+        const std::size_t comma = s.find(',', start);
+        const std::size_t end = comma == std::string::npos ? s.size() : comma;
+        const std::string part = s.substr(start, end - start);
+        if (part.empty()) throw std::runtime_error("Port list contains an empty item");
+
+        const std::size_t dash = part.find('-');
+        if (dash == std::string::npos) {
+            const unsigned port = number(part, "TCP port");
+            if (port == 0) throw std::runtime_error("TCP ports must be 1-65535");
+            out.insert(port);
         } else {
-            if(part.find('-',dash+1)!=std::string::npos) throw std::runtime_error("Invalid TCP port range: "+part);
-            auto first=number(part.substr(0,dash),"range start");
-            auto last=number(part.substr(dash+1),"range end");
-            if(first==0||last>65535||first>last||last-first>=MAX_PORTS) throw std::runtime_error("Invalid or excessive TCP port range: "+part);
-            for(auto p=first;p<=last;++p) out.insert(p);
+            if (part.find('-', dash + 1) != std::string::npos) {
+                throw std::runtime_error("Invalid TCP port range: " + part);
+            }
+            const unsigned first = number(part.substr(0, dash), "range start");
+            const unsigned last = number(part.substr(dash + 1), "range end");
+            if (first == 0 || first > last || last - first >= MAX_PORTS) {
+                throw std::runtime_error("Invalid or excessive TCP port range: " + part);
+            }
+            for (unsigned port = first; port <= last; ++port) out.insert(port);
         }
-        if(out.size()>MAX_PORTS) throw std::runtime_error("Maximum 256 unique ports");
+        if (out.size() > MAX_PORTS) throw std::runtime_error("Maximum 256 unique ports");
+        if (comma == std::string::npos) break;
+        start = comma + 1;
+        if (start == s.size()) throw std::runtime_error("Port list contains an empty item");
     }
-    if(out.empty()) throw std::runtime_error("At least one TCP port is required");
+
+    if (out.empty()) throw std::runtime_error("At least one TCP port is required");
     return out;
 }
+
 std::string service(unsigned p) {
     switch(p) {
         case 21:return "ftp"; case 22:return "ssh"; case 23:return "telnet"; case 25:return "smtp";
@@ -175,32 +195,69 @@ std::optional<std::string> environment(const char* name) {
 }
 
 Config parse(int argc,char** argv) {
-    Config c;
-    const auto port_env = environment("SNAKE_DEFAULT_PORTS");
-    c.ports = ports(port_env ? *port_env : DEFAULT_PORTS);
-    if (const auto timeout_env = environment("SNAKE_TIMEOUT_MS")) c.timeout = number(*timeout_env, "SNAKE_TIMEOUT_MS");
-    if (const auto workers_env = environment("SNAKE_WORKERS")) c.workers = number(*workers_env, "SNAKE_WORKERS");
-    for(int i=1;i<argc;++i) {
-        std::string a=argv[i];
-        if(a=="--help"||a=="-h") {
-            std::cout<<"SNAKE "<<VERSION<<"\n--target IPv4/CIDR [--ports 22,80,443 or 8000-8010] [--timeout-ms 300] [--workers 32] [--json FILE]\nPrivate RFC1918 and loopback ranges only. TCP attempts may be logged.\n";
+    Config config;
+    bool ports_from_cli = false;
+    bool timeout_from_cli = false;
+    bool workers_from_cli = false;
+
+    for (int i = 1; i < argc; ++i) {
+        const std::string argument = argv[i];
+        if (argument == "--help" || argument == "-h") {
+            std::cout << "SNAKE " << VERSION
+                      << "\n--target IPv4/CIDR [--ports 22,80,443 or 8000-8010]"
+                      << " [--timeout-ms 300] [--workers 32] [--json FILE]"
+                      << "\nPrivate RFC1918 and loopback ranges only. TCP attempts may be logged.\n";
             std::exit(0);
         }
-        if(a=="--version"){std::cout<<VERSION<<"\n";std::exit(0);}
-        if(i+1>=argc)throw std::runtime_error("Missing value for "+a);
-        std::string v=argv[++i];
-        if(a=="--target")c.target=v;
-        else if(a=="--ports")c.ports=ports(v);
-        else if(a=="--timeout-ms")c.timeout=number(v,"timeout");
-        else if(a=="--workers")c.workers=number(v,"workers");
-        else if(a=="--json")c.report=v;
-        else throw std::runtime_error("Unknown option: "+a);
+        if (argument == "--version") {
+            std::cout << VERSION << "\n";
+            std::exit(0);
+        }
+        if (i + 1 >= argc) throw std::runtime_error("Missing value for " + argument);
+        const std::string value = argv[++i];
+
+        if (argument == "--target") {
+            config.target = value;
+        } else if (argument == "--ports") {
+            config.ports = ports(value);
+            ports_from_cli = true;
+        } else if (argument == "--timeout-ms") {
+            config.timeout = number(value, "timeout");
+            timeout_from_cli = true;
+        } else if (argument == "--workers") {
+            config.workers = number(value, "workers");
+            workers_from_cli = true;
+        } else if (argument == "--json") {
+            config.report = value;
+        } else {
+            throw std::runtime_error("Unknown option: " + argument);
+        }
     }
-    if(c.target.empty())throw std::runtime_error("--target is required; use --help");
-    if(c.timeout<50||c.timeout>MAX_TIMEOUT) throw std::runtime_error("Timeout must be 50-5000 ms");
-    if(c.workers<1||c.workers>MAX_WORKERS) throw std::runtime_error("Workers must be 1-64");
-    return c;
-}
+
+    if (config.target.empty()) throw std::runtime_error("--target is required; use --help");
+
+    if (!ports_from_cli) {
+        const auto environment_ports = environment("SNAKE_DEFAULT_PORTS");
+        config.ports = ports(environment_ports ? *environment_ports : DEFAULT_PORTS);
+    }
+    if (!timeout_from_cli) {
+        if (const auto environment_timeout = environment("SNAKE_TIMEOUT_MS")) {
+            config.timeout = number(*environment_timeout, "SNAKE_TIMEOUT_MS");
+        }
+    }
+    if (!workers_from_cli) {
+        if (const auto environment_workers = environment("SNAKE_WORKERS")) {
+            config.workers = number(*environment_workers, "SNAKE_WORKERS");
+        }
+    }
+
+    if (config.timeout < 50 || config.timeout > MAX_TIMEOUT) {
+        throw std::runtime_error("Timeout must be 50-5000 ms");
+    }
+    if (config.workers < 1 || config.workers > MAX_WORKERS) {
+        throw std::runtime_error("Workers must be 1-64");
+    }
+    return config;
 }
 int main(int argc,char** argv) {
  try {
@@ -213,15 +270,28 @@ int main(int argc,char** argv) {
     std::vector<Host> hosts(ips.size()); for(std::size_t i=0;i<ips.size();++i)hosts[i].ip=ips[i];
     auto started=timestamp();
     auto start=std::chrono::steady_clock::now(); std::atomic<std::size_t> next{0};
-    unsigned n=std::min<unsigned>(c.workers,static_cast<unsigned>(ips.size())); std::vector<std::thread> pool;
-    for(unsigned k=0;k<n;++k)pool.emplace_back([&]{
-        for(;;) {
-            auto i=next.fetch_add(1);
-            if(i>=hosts.size())break;
-            for(auto p:c.ports)if(openTcp(hosts[i].ip,p,c.timeout))hosts[i].open.push_back(p);
+    unsigned n=std::min<unsigned>(c.workers,static_cast<unsigned>(ips.size()));
+    std::vector<std::thread> pool;
+    pool.reserve(n);
+    try {
+        for (unsigned k = 0; k < n; ++k) {
+            pool.emplace_back([&] {
+                for (;;) {
+                    const auto i = next.fetch_add(1);
+                    if (i >= hosts.size()) break;
+                    for (const auto port : c.ports) {
+                        if (openTcp(hosts[i].ip, port, c.timeout)) hosts[i].open.push_back(port);
+                    }
+                }
+            });
         }
-    });
-    for(auto& t:pool) t.join();
+    } catch (...) {
+        for (auto& thread : pool) {
+            if (thread.joinable()) thread.join();
+        }
+        throw;
+    }
+    for (auto& thread : pool) thread.join();
     auto elapsed=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-start).count();
     std::size_t count=0,withOpen=0;
     for(auto& h:hosts){count+=h.open.size();if(!h.open.empty())++withOpen;}

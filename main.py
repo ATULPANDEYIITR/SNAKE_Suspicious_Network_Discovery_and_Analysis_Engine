@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import ipaddress
+from datetime import datetime
 import json
 import sys
 from pathlib import Path
@@ -33,6 +34,19 @@ def validate_report(report: Any) -> dict[str, Any]:
         raise ValueError("Unsupported scan mode")
     if report.get("scope_policy") != "RFC1918 private IPv4 and loopback only":
         raise ValueError("Unsupported or missing scope policy")
+
+    for field in ("started_at", "completed_at"):
+        timestamp = report.get(field)
+        if not isinstance(timestamp, str):
+            raise TypeError(f"{field} must be a string")
+        try:
+            datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ")
+        except ValueError as exc:
+            raise ValueError(f"{field} must use UTC format YYYY-MM-DDTHH:MM:SSZ") from exc
+    duration_ms = report.get("duration_ms")
+    if type(duration_ms) is not int or duration_ms < 0:
+        raise ValueError("duration_ms must be a non-negative integer")
+
     timeout = report.get("timeout_ms")
     workers = report.get("workers")
     if type(timeout) is not int or not 50 <= timeout <= 5000:
@@ -56,10 +70,13 @@ def validate_report(report: Any) -> dict[str, Any]:
         raise ValueError(f"Invalid target_cidr: {exc}") from exc
     if not isinstance(target, ipaddress.IPv4Network) or not _target_is_allowed(target):
         raise ValueError("Report target is outside RFC1918/loopback scope")
+    target_host_count = target.num_addresses if target.prefixlen >= 31 else target.num_addresses - 2
+    if target_host_count < 1 or target_host_count > 1024:
+        raise ValueError("target_cidr must contain between 1 and 1,024 scannable host addresses")
 
     hosts = report.get("hosts")
-    if not isinstance(hosts, list) or len(hosts) > 1024:
-        raise ValueError("hosts must be a list with at most 1,024 entries")
+    if not isinstance(hosts, list) or len(hosts) != target_host_count:
+        raise ValueError(f"hosts must contain all {target_host_count} addresses in target_cidr")
     seen: set[str] = set()
     open_hosts = 0
     open_ports = 0
@@ -98,7 +115,8 @@ def validate_report(report: Any) -> dict[str, Any]:
                 raise ValueError(f"Open port {port} was not in requested_ports")
             if not isinstance(item.get("service"), str) or not item["service"]:
                 raise ValueError(f"Missing service label for port {port}")
-            if item.get("severity") not in {"info", "medium", "high"}:
+            severity = item.get("severity")
+            if not isinstance(severity, str) or severity not in {"info", "medium", "high"}:
                 raise ValueError(f"Invalid severity for port {port}")
             if not isinstance(item.get("indicator"), str) or not item["indicator"]:
                 raise ValueError(f"Missing indicator for port {port}")
@@ -113,8 +131,12 @@ def validate_report(report: Any) -> dict[str, Any]:
         "hosts_with_open_ports": open_hosts,
         "open_ports_found": open_ports,
     }
-    if not isinstance(summary, dict) or any(summary.get(key) != value for key, value in expected_summary.items()):
-        raise ValueError("Report summary does not match the host results")
+    if not isinstance(summary, dict):
+        raise ValueError("Report summary must be an object")
+    for key, expected in expected_summary.items():
+        actual = summary.get(key)
+        if type(actual) is not int or actual != expected:
+            raise ValueError("Report summary does not match the host results")
     return report
 
 

@@ -10,7 +10,9 @@ def valid_report():
         "scan_mode": "TCP connect",
         "scope_policy": "RFC1918 private IPv4 and loopback only",
         "target_cidr": "127.0.0.1/32",
+        "started_at": "2026-12-22T23:59:59Z",
         "completed_at": "2026-12-23T00:00:00Z",
+        "duration_ms": 125,
         "timeout_ms": 300,
         "workers": 4,
         "requested_ports": [22, 443],
@@ -44,6 +46,36 @@ class AnalyzerTests(unittest.TestCase):
         report = valid_report()
         report["target_cidr"] = 123
         with self.assertRaisesRegex(TypeError, "target_cidr must be a string"):
+            validate_report(report)
+
+    def test_rejects_incomplete_target_host_coverage(self):
+        report = valid_report()
+        report["target_cidr"] = "127.0.0.0/30"
+        with self.assertRaisesRegex(ValueError, "all 2 addresses"):
+            validate_report(report)
+
+    def test_rejects_invalid_timestamp_format(self):
+        report = valid_report()
+        report["completed_at"] = "2026-12-23T00:00:00+00:00"
+        with self.assertRaisesRegex(ValueError, "UTC format"):
+            validate_report(report)
+
+    def test_rejects_negative_duration(self):
+        report = valid_report()
+        report["duration_ms"] = -1
+        with self.assertRaisesRegex(ValueError, "non-negative integer"):
+            validate_report(report)
+
+    def test_rejects_boolean_summary_count(self):
+        report = valid_report()
+        report["summary"]["hosts_scanned"] = True
+        with self.assertRaisesRegex(ValueError, "summary does not match"):
+            validate_report(report)
+
+    def test_rejects_non_string_severity(self):
+        report = valid_report()
+        report["hosts"][0]["open_ports"][0]["severity"] = {"high": True}
+        with self.assertRaisesRegex(ValueError, "Invalid severity"):
             validate_report(report)
 
     def test_valid_report_summary(self):
