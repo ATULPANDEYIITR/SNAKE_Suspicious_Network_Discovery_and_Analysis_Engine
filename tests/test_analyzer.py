@@ -41,7 +41,7 @@ class AnalyzerTests(unittest.TestCase):
             validate_report([])
 
     def test_rejects_non_string_target(self):
-        report = sample_report()
+        report = valid_report()
         report["target_cidr"] = 123
         with self.assertRaisesRegex(TypeError, "target_cidr must be a string"):
             validate_report(report)

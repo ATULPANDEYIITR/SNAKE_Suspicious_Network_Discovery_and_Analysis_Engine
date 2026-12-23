@@ -4,7 +4,7 @@
 
 - Implementation, documentation, tests, and CI configuration are committed to `main`.
 - Local verification: CMake configure/build succeeded; CTest passed 2/2 suites; Python analyzer tests passed 9/9; Python byte-compilation passed; the scanner rejected an out-of-scope public IPv4 target with exit code 2.
-- The strict-quality-gate run identified five Ruff TRY004 issues in wrong-type validation branches. These are fixed by raising TypeError for type errors and catching both TypeError and ValueError in the CLI. The next commit will trigger a fresh matrix run.
+- The strict-quality-gate run identified five Ruff TRY004 issues in wrong-type validation branches. These were fixed by raising TypeError for type errors and catching both TypeError and ValueError in the CLI. The next run found one Ruff F821 typo in the new regression-test fixture reference; that reference is corrected in this commit.
 - Core implementation commit: `4c552ba5e38130c1e167f5e7b331f25806ae9e06`.
 - Documentation and CI commit: `d03179b79b9594419a48b41c11ed1d46d46bc99a`.
 - Default branch: `main`.
@@ -36,7 +36,7 @@
 
 ## Pending / external limitations
 
-- The macOS CI job had remained queued in earlier runs. The corrected strict-quality-gate commit will trigger a new matrix run; all three platforms remain pending confirmation for that commit.
+- The macOS CI job had remained queued in earlier runs. The fixture-reference correction will trigger another matrix run; all three platforms remain pending confirmation.
 - A fresh remote clone verification remains blocked because github.com DNS resolution is unavailable in this execution environment.
 - The requested `backup-before-agent` tag was not created: the available GitHub connector does not expose tag creation or the Git refs creation API, and local Git push is unavailable. The `backup-before-agent` branch preserves the original commit instead.
 - A release tag will be unavailable for the same tag-creation limitation.
