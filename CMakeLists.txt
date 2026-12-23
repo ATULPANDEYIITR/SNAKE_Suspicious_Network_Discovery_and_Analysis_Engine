@@ -17,6 +17,9 @@ if(WIN32)
     target_link_libraries(snake-scanner PRIVATE ws2_32)
 endif()
 
+include(GNUInstallDirs)
+install(TARGETS snake-scanner RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
 include(CTest)
 if(BUILD_TESTING)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)

@@ -12,6 +12,8 @@ All notable project changes are recorded here.
 - Per-host open-port vectors reserve bounded capacity before workers start.
 - An empty JSON output path and unknown CLI options without values now produce direct validation errors.
 - Added Git ignore rules for the documented local inventory-report filenames.
+- Added a CMake install target and verified installation in CI.
+- Added a security policy covering authorization and sensitive inventory reports.
 
 ### Added
 - Regression tests for environment precedence, invalid environment defaults, malformed port lists, timestamp and duration validation, host coverage and malformed report fields.

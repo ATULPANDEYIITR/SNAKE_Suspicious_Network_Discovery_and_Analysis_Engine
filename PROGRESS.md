@@ -58,3 +58,10 @@
 - Added integration tests for empty output paths, unknown options and missing values.
 - Added Git ignore patterns for local inventory-report filenames because reports may disclose private host and service information.
 - macOS CI remains queued by GitHub; Linux and Windows passed the prior `f5c07e4` revision.
+
+## Packaging and security documentation
+
+- Added a standard CMake install target to stage the scanner under the platform `bin` directory.
+- Added an install verification step to GitHub Actions.
+- Added `SECURITY.md` for authorized use and safe handling of reports containing private network inventory.
+- Documentation and CI for the install target are committed in the current packaging refinement; hosted verification is pending.

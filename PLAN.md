@@ -14,7 +14,7 @@ SNAKE is a defensive network inventory and review tool for networks the operator
 - [x] Add unit and loopback integration tests without external network dependencies.
 - [x] Add CI for C++ configure/build/CTest and Python tests on supported runners.
 - [x] Document scope, installation, examples, output schema, safety, troubleshooting, and limitations.
-- [x] Add changelog, environment example, and appropriate ignore rules.
+- [x] Add changelog, environment example, security policy, install target, and appropriate ignore rules.
 - [x] Fix command-line/environment precedence and strict input parsing.
 - [x] Strengthen report validation and add regression tests for malformed reports.
 - [ ] Verify the current revision on all hosted CI runners and complete a clean remote checkout.

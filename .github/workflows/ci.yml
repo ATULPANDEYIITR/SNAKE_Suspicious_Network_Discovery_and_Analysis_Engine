@@ -43,6 +43,9 @@ jobs:
       - name: Build scanner
         run: cmake --build build --config Release --parallel
 
+      - name: Verify installation
+        run: cmake --install build --config Release --prefix build/install
+
       - name: Run CTest suite
         run: ctest --test-dir build -C Release --output-on-failure
 
