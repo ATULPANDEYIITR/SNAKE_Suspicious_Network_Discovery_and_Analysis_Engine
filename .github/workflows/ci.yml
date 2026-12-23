@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configure CMake
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build scanner
+        run: cmake --build build --config Release --parallel
+
+      - name: Run CTest suite
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Compile Python sources
+        run: python -m py_compile main.py tests/test_analyzer.py tests/test_scanner_integration.py
+
+      - name: Run analyzer tests
+        run: python -m unittest discover -s tests -p "test_analyzer.py" -v
