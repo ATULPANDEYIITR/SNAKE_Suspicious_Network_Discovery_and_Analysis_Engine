@@ -102,6 +102,12 @@ class AnalyzerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not in requested_ports"):
             validate_report(report)
 
+    def test_rejects_non_object_summary(self):
+        report = valid_report()
+        report["summary"] = []
+        with self.assertRaisesRegex(TypeError, "summary must be an object"):
+            validate_report(report)
+
     def test_rejects_inconsistent_summary(self):
         report = valid_report()
         report["summary"]["open_ports_found"] = 99

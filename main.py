@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import argparse
 import ipaddress
-from datetime import datetime
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -132,7 +132,7 @@ def validate_report(report: Any) -> dict[str, Any]:
         "open_ports_found": open_ports,
     }
     if not isinstance(summary, dict):
-        raise ValueError("Report summary must be an object")
+        raise TypeError("Report summary must be an object")
     for key, expected in expected_summary.items():
         actual = summary.get(key)
         if type(actual) is not int or actual != expected:

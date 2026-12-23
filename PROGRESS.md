@@ -55,3 +55,9 @@
 - Ubuntu: passed all 12 steps.
 - Windows: passed all 12 steps, including the MSVC warnings-as-errors build.
 - macOS: queued by GitHub at the last check; not counted as passed.
+
+## Current refinement cycle
+
+- Commit `ec1d13e` fixed CLI precedence, strict port/numeric parsing, report timestamps/duration, host coverage, and summary/severity validation.
+- First CI lint feedback identified import sorting and a type mismatch in summary validation. Both are corrected in the next commit; a malformed-summary regression test is added.
+- Full CI for the correction is pending.
