@@ -4,7 +4,7 @@
 
 - Implementation, documentation, tests, and CI configuration are committed to `main`.
 - Local verification: CMake configure/build succeeded; CTest passed 2/2 suites; Python analyzer tests passed 7/7; Python byte-compilation passed; the scanner rejected an out-of-scope public IPv4 target with exit code 2.
-- Hosted CI run: Ubuntu and Windows jobs passed every step; macOS job is queued at the last check.
+- Hosted CI run before the strict-quality-gate update: Ubuntu and Windows jobs passed every step; macOS was queued at the last check. The current commit adds compiler warnings-as-errors and Ruff linting, and triggers a fresh matrix run.
 - Core implementation commit: `4c552ba5e38130c1e167f5e7b331f25806ae9e06`.
 - Documentation and CI commit: `d03179b79b9594419a48b41c11ed1d46d46bc99a`.
 - Default branch: `main`.
@@ -20,8 +20,8 @@
 - Added `PLAN.md` with project purpose, safety boundary, definition of done, milestones, baseline, and engineering decisions.
 - Implemented the bounded C++17 IPv4 TCP inventory scanner and the offline Python JSON report analyzer.
 - Added analyzer unit tests and real loopback scanner integration tests.
-- Added CMake build/test integration, README, changelog, environment sample, ignore rules, and a GitHub Actions workflow for Linux, Windows, and macOS.
-- Verified remote Linux and Windows CI; both jobs passed configuration, build, CTest, Python compilation, and analyzer tests.
+- Added CMake build/test integration with warnings-as-errors, local README, changelog, environment sample, ignore rules, and GitHub Actions CI workflow with Ruff linting.
+- Verified remote Linux and Windows CI before the strict-quality-gate update; both jobs passed configuration, build, CTest, Python compilation, and analyzer tests.
 - Committed all project changes directly to the default branch.
 
 ## Decisions
@@ -36,7 +36,7 @@
 
 ## Pending / external limitations
 
-- macOS CI job was still queued at the last check; it has not been marked successful.
+- macOS CI job was still queued at the last check; the latest strict-quality-gate matrix run is pending verification.
 - A fresh remote clone verification remains blocked because github.com DNS resolution is unavailable in this execution environment.
 - The requested `backup-before-agent` tag was not created: the available GitHub connector does not expose tag creation or the Git refs creation API, and local Git push is unavailable. The `backup-before-agent` branch preserves the original commit instead.
 - A release tag will be unavailable for the same tag-creation limitation.
